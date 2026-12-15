@@ -6,6 +6,11 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
+    "typecheck": "next typegen && tsc --noEmit",
+    "test": "jest",
+    "test:integration": "jest --selectProjects integration --runInBand",
+    "lint": "eslint . --pass-on-unpruned-suppressions",
+    "lint:prune": "eslint . --prune-suppressions",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "neon-env run -- drizzle-kit migrate",
     "db:migrate:ci": "drizzle-kit migrate",
@@ -23,10 +28,14 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@types/jest": "^30.0.0",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "drizzle-kit": "^0.31.11",
+    "eslint": "^10.17.0",
+    "eslint-config-next": "^16.4.3",
+    "jest": "^30.5.2",
     "typescript": "^5"
   }
 }

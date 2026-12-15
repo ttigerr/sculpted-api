@@ -2,9 +2,9 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, develop]
   pull_request:
-    branches: [main]
+    branches: [main, develop]
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -18,6 +18,12 @@ env:
 jobs:
   test:
     runs-on: ubuntu-latest
+    env:
+      # Optional: a disposable Neon branch with Auth enabled. When unset the
+      # integration suite is skipped. Never point these at production.
+      INTEGRATION_DATABASE_URL: ${{ secrets.INTEGRATION_DATABASE_URL }}
+      INTEGRATION_DATABASE_URL_UNPOOLED: ${{ secrets.INTEGRATION_DATABASE_URL_UNPOOLED }}
+      INTEGRATION_NEON_AUTH_BASE_URL: ${{ secrets.INTEGRATION_NEON_AUTH_BASE_URL }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -25,17 +31,24 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
       - run: npm ci
-      - run: npx tsc --noEmit
-      - run: npm run build
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Lint (fails only on violations beyond eslint-suppressions.json)
+        run: npm run lint
+      - name: Migrations match the Drizzle schema
+        run: |
+          npx drizzle-kit generate
+          git add -N src/db/migrations
+          git diff --exit-code -- src/db/migrations
+      - name: Apply migrations to the integration branch
+        if: env.INTEGRATION_DATABASE_URL_UNPOOLED != ''
+        run: npm run db:migrate:ci
         env:
-          # Build-time stub values. Real values are injected by Azure at runtime.
-          DATABASE_URL: "postgres://stub"
-          DATABASE_URL_UNPOOLED: "postgres://stub"
-          AZURE_TENANT_NAME: "stub"
-          AZURE_USER_SIGNIN_FLOW: "stub"
-          AZURE_USER_SIGNUP_FLOW: "stub"
-          AZURE_CLIENT_ID: "stub"
-          B2C_ISSUER: "https://stub"
+          DATABASE_URL_UNPOOLED: ${{ env.INTEGRATION_DATABASE_URL_UNPOOLED }}
+      - name: Jest
+        run: npm test -- --ci --runInBand
+      - name: Build
+        run: npm run build
 
   build-and-push:
     needs: test
