@@ -5,15 +5,8 @@
     {
       "idx": 0,
       "version": "7",
-      "when": 1793072972379,
-      "tag": "0000_broken_silk_fever",
-      "breakpoints": true
-    },
-    {
-      "idx": 1,
-      "version": "7",
-      "when": 1793172698809,
-      "tag": "0001_overall_score_percentage",
+      "when": 1797305741648,
+      "tag": "0000_init",
       "breakpoints": true
     }
   ]
