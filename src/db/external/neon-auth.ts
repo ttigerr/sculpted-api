@@ -11,7 +11,7 @@ export const neonAuth = pgSchema("neon_auth");
 
 export const authUser = neonAuth.table("user", {
   id: uuid("id").primaryKey(),
-  name: text("name").notNull(),
+  name: text("name"),
   email: text("email").notNull(),
   emailVerified: boolean("emailVerified").notNull(),
   image: text("image"),

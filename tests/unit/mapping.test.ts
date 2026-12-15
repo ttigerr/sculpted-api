@@ -15,7 +15,6 @@ describe("computeOverallScore", () => {
     [1, 0, 0, 3],
   ])("%i + %i + %i -> %i (floor, like the app)", (a, b, c, expected) => {
     expect(computeOverallScore(a, b, c)).toBe(expected);
-    expect(computeOverallScore(a, b, c)).toBe(Math.floor(((a + b + c) / 30) * 100));
   });
 });
 

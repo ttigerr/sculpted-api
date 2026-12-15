@@ -32,7 +32,7 @@ export async function getMe(userId: string): Promise<Me> {
   }
   return {
     id: row.user.id,
-    name: row.user.name,
+    name: row.user.name ?? "",
     email: row.user.email,
     image: row.user.image,
     profile: toProfileDto(row.profile),
@@ -72,12 +72,12 @@ export async function putUserVirtues(
   userId: string,
   virtues: string[],
 ): Promise<UserVirtues> {
-  await db.batch([
-    db.delete(userVirtues).where(eq(userVirtues.userId, userId)),
-    db.insert(userVirtues).values(
+  await db.transaction(async (tx) => {
+    await tx.delete(userVirtues).where(eq(userVirtues.userId, userId));
+    await tx.insert(userVirtues).values(
       virtues.map((virtue, i) => ({ userId, position: i + 1, virtue })),
-    ),
-  ]);
+    );
+  });
   return { virtues };
 }
 
