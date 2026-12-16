@@ -1,65 +1,62 @@
 import { sql } from "drizzle-orm";
 import {
-  pgTable,
-  serial,
-  uuid,
-  date,
-  text,
-  integer,
-  timestamp,
-  unique,
   check,
+  date,
+  integer,
+  pgTable,
+  smallint,
+  text,
+  timestamp,
+  uniqueIndex,
+  uuid,
 } from "drizzle-orm/pg-core";
-import { users } from "./users";
+import { authUser } from "../external/neon-auth";
 
-// Virtue scores are 0-10 (the app's counter range). overall_score is a 0-100
-// percentage of the three virtue scores, computed by the API.
-const SCORE_MIN = 0;
-const SCORE_MAX = 10;
-const OVERALL_MAX = 100;
-
+// One entry per user per local calendar day, with exactly three virtues.
+// Scores are 0-10 (the app's counter range). overall_score is a generated
+// 0-100 percentage of the three scores; integer division floors, matching
+// the app's Math.floor((s1 + s2 + s3) / 30 * 100).
 export const compassEntries = pgTable(
   "compass_entries",
   {
-    id: serial("id").primaryKey(),
+    // integer (not bigint) so @neondatabase/serverless returns a JS number.
+    id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
     userId: uuid("user_id")
       .notNull()
-      .references(() => users.id, { onDelete: "cascade" }),
+      .references(() => authUser.id, { onDelete: "cascade" }),
+    // The user's local day, "YYYY-MM-DD".
     entryDate: date("entry_date").notNull(),
-    virtue1: text("virtue1"),
-    virtue2: text("virtue2"),
-    virtue3: text("virtue3"),
-    virtue1Score: integer("virtue1_score"),
-    virtue2Score: integer("virtue2_score"),
-    virtue3Score: integer("virtue3_score"),
+    virtue1: text("virtue1").notNull(),
+    virtue1Score: smallint("virtue1_score").notNull().default(0),
     virtue1Note: text("virtue1_note"),
+    virtue2: text("virtue2").notNull(),
+    virtue2Score: smallint("virtue2_score").notNull().default(0),
     virtue2Note: text("virtue2_note"),
+    virtue3: text("virtue3").notNull(),
+    virtue3Score: smallint("virtue3_score").notNull().default(0),
     virtue3Note: text("virtue3_note"),
-    overallScore: integer("overall_score"),
+    overallScore: smallint("overall_score")
+      .notNull()
+      .generatedAlwaysAs(
+        sql`((virtue1_score + virtue2_score + virtue3_score) * 100) / 30`,
+      ),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true })
       .notNull()
-      .defaultNow(),
+      .defaultNow()
+      .$onUpdate(() => new Date()),
   },
   (t) => [
-    unique("compass_entries_user_date_key").on(t.userId, t.entryDate),
+    uniqueIndex("compass_entries_user_date_uq").on(t.userId, t.entryDate),
     check(
-      "compass_entries_virtue1_score_range",
-      sql`${t.virtue1Score} IS NULL OR (${t.virtue1Score} BETWEEN ${sql.raw(String(SCORE_MIN))} AND ${sql.raw(String(SCORE_MAX))})`,
+      "compass_entries_scores_range",
+      sql`${t.virtue1Score} between 0 and 10 and ${t.virtue2Score} between 0 and 10 and ${t.virtue3Score} between 0 and 10`,
     ),
     check(
-      "compass_entries_virtue2_score_range",
-      sql`${t.virtue2Score} IS NULL OR (${t.virtue2Score} BETWEEN ${sql.raw(String(SCORE_MIN))} AND ${sql.raw(String(SCORE_MAX))})`,
-    ),
-    check(
-      "compass_entries_virtue3_score_range",
-      sql`${t.virtue3Score} IS NULL OR (${t.virtue3Score} BETWEEN ${sql.raw(String(SCORE_MIN))} AND ${sql.raw(String(SCORE_MAX))})`,
-    ),
-    check(
-      "compass_entries_overall_score_range",
-      sql`${t.overallScore} IS NULL OR (${t.overallScore} BETWEEN ${sql.raw(String(SCORE_MIN))} AND ${sql.raw(String(OVERALL_MAX))})`,
+      "compass_entries_notes_length",
+      sql`coalesce(length(${t.virtue1Note}), 0) <= 500 and coalesce(length(${t.virtue2Note}), 0) <= 500 and coalesce(length(${t.virtue3Note}), 0) <= 500`,
     ),
   ],
 );
