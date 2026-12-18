@@ -32,6 +32,9 @@ All paths are under `/api`. Errors are `{ message, code?, issues? }`.
 | `POST /auth/mobile/token` | PKCE | `{ code, codeVerifier }` → `TokenPair` |
 | `POST /auth/mobile/refresh` | refresh token | `{ refreshToken }` → fresh access token; 401 when the session is gone |
 | `POST /auth/mobile/sign-out` | refresh token | `{ refreshToken }` → 204, revokes the Neon session |
+| `POST /auth/email/signup` | none | `{ email, password, name? }` → 201 `TokenPair`; 409 `email_taken`, 403 `email_not_verified` when the branch requires verification |
+| `POST /auth/email/signin` | none | `{ email, password }` → `TokenPair`; 401 `invalid_credentials` |
+| `GET /auth/me` | JWT | `{ user: { id, email, name } }` from the access token (no database call) |
 
 The first full compass entry a user posts also saves its virtues as the user's
 virtues (when none are saved yet), so later days can be auto-created.
@@ -53,6 +56,15 @@ ID tokens, so the app signs in through a system browser sheet
 4. The app posts `{ code, codeVerifier }` to `/api/auth/mobile/token` and gets a
    `TokenPair`: a ~15 minute Neon JWT (access token) and an opaque refresh token that
    wraps the ~7 day Neon session. `isNewUser` is true until the user saves virtues.
+
+### Email and password
+
+`POST /api/auth/email/signup` and `/signin` call Neon Auth's email + password
+sign-up and sign-in through the `@neon/auth` server toolkit (`createAuthServer`),
+sending `API_PUBLIC_ORIGIN` as `Origin`. The Neon session cookie they return never
+reaches the app: it is wrapped into the same `TokenPair` as the Google flow, so
+`/auth/mobile/refresh` and `/auth/mobile/sign-out` work for both. Neon Auth enforces
+the password policy (minimum 8 characters by default).
 
 ## Configuration
 

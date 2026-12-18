@@ -8,13 +8,14 @@ const shared = {
   moduleNameMapper: { "^@/(.*)$": "<rootDir>/src/$1" },
 };
 
-// jose ships ESM only, so let next/jest's SWC transform compile it too.
+// jose, @neon/auth and the Better Auth packages it imports ship ESM only, so
+// let next/jest's SWC transform compile them too.
 async function project(config) {
   const resolved = await createJestConfig({ ...shared, ...config })();
   return {
     ...resolved,
     transformIgnorePatterns: [
-      "/node_modules/(?!jose/)",
+      "/node_modules/(?!(jose|@neon/auth|better-auth|@better-auth|@better-fetch|better-call|rou3|defu|nanostores|@noble/hashes)/)",
       "^.+\\.module\\.(css|sass|scss)$",
     ],
   };
