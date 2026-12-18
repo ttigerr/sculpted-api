@@ -1,6 +1,6 @@
 # Deploy (Vercel + Neon)
 
-sculpted-api is a Next.js API hosted on **Vercel**, backed by **Neon Postgres** and **Neon Auth** (Managed Better Auth, Google sign-in). The mobile app (`com.sculpted.app`) calls it over HTTPS.
+sculpted-api is a Next.js API hosted on **Vercel**, backed by **Neon Postgres** and **Neon Auth** (Managed Better Auth: Google and email + password sign-in). The mobile app (`com.sculpted.app`) calls it over HTTPS.
 
 Run this once per environment (preview / production). Every variable name is listed with placeholders in [`.env.example`](../.env.example).
 
@@ -64,7 +64,8 @@ Sign-in flow: app → `<API>/api/auth/mobile/start` → Neon Auth → Google →
 **Neon Auth** (Console → Auth):
 
 - Enable the **Google** provider with your own Google OAuth client ID/secret.
-- Add the Vercel deployment origin (`API_PUBLIC_ORIGIN`, e.g. `https://sculpted-api.vercel.app`) to **Trusted domains**. The bridge sends it as `Origin` and as the post-sign-in callback, so Neon Auth rejects the flow unless it is listed.
+- Add the Vercel deployment origin (`API_PUBLIC_ORIGIN`, e.g. `https://sculpted-api.vercel.app`) to **Trusted domains**. The bridge sends it as `Origin` and as the post-sign-in callback, so Neon Auth rejects the flow unless it is listed. Email + password sign-up and sign-in (`/api/auth/email/*`) send the same `Origin`.
+- Email + password is on by default. If you turn on **Verify email at signup**, sign-up returns 403 `email_not_verified` until the user verifies; production email needs custom SMTP.
 
 **Google Cloud Console** → APIs & Services → Credentials → your OAuth 2.0 Web client:
 

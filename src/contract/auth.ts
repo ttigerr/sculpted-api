@@ -30,6 +30,20 @@ export const RefreshRequest = z.object({
 });
 export type RefreshRequest = z.infer<typeof RefreshRequest>;
 
+// POST /api/auth/email/signin. Neon Auth enforces the password policy.
+export const EmailSignInRequest = z.object({
+  email: z.email().max(254),
+  password: z.string().min(1).max(128),
+});
+export type EmailSignInRequest = z.infer<typeof EmailSignInRequest>;
+
+// POST /api/auth/email/signup. Neon Auth's default minimum is 8 characters.
+export const EmailSignUpRequest = EmailSignInRequest.extend({
+  password: z.string().min(8).max(128),
+  name: z.string().trim().max(100).optional(),
+});
+export type EmailSignUpRequest = z.infer<typeof EmailSignUpRequest>;
+
 export const AuthUser = z.object({
   id: z.uuid(),
   name: z.string(),
@@ -52,3 +66,13 @@ export const TokenPair = AccessToken.extend({
   isNewUser: z.boolean(),
 });
 export type TokenPair = z.infer<typeof TokenPair>;
+
+// GET /api/auth/me: the caller as identified by their access token.
+export const AuthMe = z.object({
+  user: z.object({
+    id: z.uuid(),
+    email: z.string().nullable(),
+    name: z.string().nullable(),
+  }),
+});
+export type AuthMe = z.infer<typeof AuthMe>;
