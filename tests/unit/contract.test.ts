@@ -108,6 +108,29 @@ describe("MePatch", () => {
     expect(
       MePatch.safeParse({
         displayName: "Tiger",
+        firstName: "Tiger",
+        lastName: "Woods",
+        phone: "+1 555-0100",
+        gender: "Other",
+        birthday: "1990-01-31",
+        timezone: "Asia/Vientiane",
+        reminderTime: "21:30",
+      }).success,
+    ).toBe(true);
+  });
+  it("accepts a patch with only firstName/lastName/phone", () => {
+    expect(
+      MePatch.safeParse({
+        firstName: "Tiger",
+        lastName: "Woods",
+        phone: "+1 555-0100",
+      }).success,
+    ).toBe(true);
+  });
+  it("accepts the existing fields without firstName/lastName/phone", () => {
+    expect(
+      MePatch.safeParse({
+        displayName: "Tiger",
         gender: "Other",
         birthday: "1990-01-31",
         timezone: "Asia/Vientiane",

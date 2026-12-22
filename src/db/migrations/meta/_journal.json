@@ -8,6 +8,13 @@
       "when": 1797305741648,
       "tag": "0000_init",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797911463405,
+      "tag": "0001_open_squadron_supreme",
+      "breakpoints": true
     }
   ]
 }

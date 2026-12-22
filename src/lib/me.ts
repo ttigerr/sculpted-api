@@ -12,6 +12,9 @@ function toProfileDto(row: ProfileRow | null): Me["profile"] {
   if (!row) return null;
   return {
     displayName: row.displayName,
+    firstName: row.firstName,
+    lastName: row.lastName,
+    phone: row.phone,
     gender: row.gender,
     birthday: row.birthday,
     timezone: row.timezone,
