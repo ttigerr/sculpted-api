@@ -115,6 +115,9 @@ suite("API against a Neon branch", () => {
       const body = Me.parse(await res.json());
       expect(body.profile).toEqual({
         displayName: "Ali",
+        firstName: null,
+        lastName: null,
+        phone: null,
         gender: null,
         birthday: null,
         timezone: "UTC",
@@ -124,6 +127,44 @@ suite("API against a Neon branch", () => {
         await (await call(me.PATCH as Handler, "PATCH", "/me", { jwt: alice.jwt, body: { gender: "Female" } })).json(),
       );
       expect(again.profile).toMatchObject({ displayName: "Ali", gender: "Female", timezone: "UTC" });
+    });
+
+    it("persists and returns firstName/lastName/phone", async () => {
+      const res = await call(me.PATCH as Handler, "PATCH", "/me", {
+        jwt: bob.jwt,
+        body: { firstName: "Bob", lastName: "Builder", phone: "+1 555-0100" },
+      });
+      expect(res.status).toBe(200);
+      const body = Me.parse(await res.json());
+      expect(body.profile).toMatchObject({
+        firstName: "Bob",
+        lastName: "Builder",
+        phone: "+1 555-0100",
+        displayName: null,
+      });
+      const again = Me.parse(
+        await (await call(me.GET as Handler, "GET", "/me", { jwt: bob.jwt })).json(),
+      );
+      expect(again.profile).toMatchObject({
+        firstName: "Bob",
+        lastName: "Builder",
+        phone: "+1 555-0100",
+      });
+    });
+
+    it("allows updating displayName without firstName/lastName/phone (fields stay optional)", async () => {
+      const res = await call(me.PATCH as Handler, "PATCH", "/me", {
+        jwt: bob.jwt,
+        body: { displayName: "Bob D." },
+      });
+      expect(res.status).toBe(200);
+      const body = Me.parse(await res.json());
+      expect(body.profile).toMatchObject({
+        displayName: "Bob D.",
+        firstName: "Bob",
+        lastName: "Builder",
+        phone: "+1 555-0100",
+      });
     });
   });
 

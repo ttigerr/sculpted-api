@@ -18,6 +18,9 @@ export const userProfiles = pgTable("user_profiles", {
     .primaryKey()
     .references(() => authUser.id, { onDelete: "cascade" }),
   displayName: text("display_name"),
+  firstName: text("first_name"),
+  lastName: text("last_name"),
+  phone: text("phone"),
   gender: text("gender", { enum: GENDERS }),
   birthday: date("birthday"),
   timezone: text("timezone").notNull().default(DEFAULT_TIMEZONE),

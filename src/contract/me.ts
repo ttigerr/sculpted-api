@@ -24,6 +24,9 @@ export const ReminderTime = z
 
 export const Profile = z.object({
   displayName: z.string().nullable(),
+  firstName: z.string().nullable(),
+  lastName: z.string().nullable(),
+  phone: z.string().nullable(),
   gender: Gender.nullable(),
   birthday: IsoDate.nullable(),
   timezone: z.string(),
@@ -45,6 +48,9 @@ export type Me = z.infer<typeof Me>;
 export const MePatch = z
   .object({
     displayName: z.string().trim().max(100).nullable(),
+    firstName: z.string().trim().max(100).nullable(),
+    lastName: z.string().trim().max(100).nullable(),
+    phone: z.string().trim().max(32).nullable(),
     gender: Gender.nullable(),
     birthday: IsoDate.nullable(),
     timezone: Timezone,
