@@ -75,12 +75,12 @@ export async function putUserVirtues(
   userId: string,
   virtues: string[],
 ): Promise<UserVirtues> {
-  await db.transaction(async (tx) => {
-    await tx.delete(userVirtues).where(eq(userVirtues.userId, userId));
-    await tx.insert(userVirtues).values(
+  await db.batch([
+    db.delete(userVirtues).where(eq(userVirtues.userId, userId)),
+    db.insert(userVirtues).values(
       virtues.map((virtue, i) => ({ userId, position: i + 1, virtue })),
-    );
-  });
+    ),
+  ]);
   return { virtues };
 }
 
