@@ -13,9 +13,11 @@ import {
   Task,
   TokenPair,
   AccessToken,
+  Integrations,
 } from "@/contract";
 import * as compass from "@/app/api/compass/route";
 import * as me from "@/app/api/me/route";
+import * as integrations from "@/app/api/me/integrations/route";
 import * as virtues from "@/app/api/me/virtues/route";
 import * as tasks from "@/app/api/tasks/route";
 import * as task from "@/app/api/tasks/[id]/route";
@@ -165,6 +167,26 @@ suite("API against a Neon branch", () => {
         lastName: "Builder",
         phone: "+1 555-0100",
       });
+    });
+  });
+
+  describe("/api/me/integrations", () => {
+    const read = async (jwt: string) =>
+      Integrations.parse(
+        await (await call(integrations.GET as Handler, "GET", "/me/integrations", { jwt })).json(),
+      );
+
+    it("records interest per user and overwrites it", async () => {
+      expect(await read(alice.jwt)).toEqual({ answered: false, interested: [] });
+      for (const interested of [["garmin"], ["coros"], []]) {
+        const res = await call(integrations.PUT as Handler, "PUT", "/me/integrations", {
+          jwt: alice.jwt,
+          body: { interested },
+        });
+        expect(res.status).toBe(200);
+        expect(await read(alice.jwt)).toEqual({ answered: true, interested });
+      }
+      expect(await read(bob.jwt)).toEqual({ answered: false, interested: [] });
     });
   });
 
@@ -435,6 +457,7 @@ suite("API against a Neon branch", () => {
         select (select count(*) from compass_entries where user_id = ${alice.id})
              + (select count(*) from tasks where user_id = ${alice.id})
              + (select count(*) from user_virtues where user_id = ${alice.id})
+             + (select count(*) from provider_interests where user_id = ${alice.id})
              + (select count(*) from user_profiles where user_id = ${alice.id})
              + (select count(*) from neon_auth."user" where id = ${alice.id}) as n`);
       expect(Number(counts.rows[0].n)).toBe(0);
