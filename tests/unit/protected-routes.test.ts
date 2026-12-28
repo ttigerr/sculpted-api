@@ -2,6 +2,7 @@
 // or a malformed token, so they must 401 before touching the database.
 import * as compass from "@/app/api/compass/route";
 import * as me from "@/app/api/me/route";
+import * as integrations from "@/app/api/me/integrations/route";
 import * as virtues from "@/app/api/me/virtues/route";
 import * as tasks from "@/app/api/tasks/route";
 import * as task from "@/app/api/tasks/[id]/route";
@@ -17,6 +18,8 @@ const protectedHandlers: [string, AnyHandler][] = [
   ["GET /api/me", me.GET],
   ["PATCH /api/me", me.PATCH],
   ["DELETE /api/me", me.DELETE],
+  ["GET /api/me/integrations", integrations.GET],
+  ["PUT /api/me/integrations", integrations.PUT],
   ["GET /api/me/virtues", virtues.GET],
   ["PUT /api/me/virtues", virtues.PUT],
   ["GET /api/tasks", tasks.GET],
