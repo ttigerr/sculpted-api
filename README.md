@@ -22,6 +22,7 @@ All paths are under `/api`. Errors are `{ message, code?, issues? }`.
 | `PATCH /me` | JWT | any of `displayName, gender, birthday, timezone, reminderTime` |
 | `DELETE /me` | JWT | 204. Deletes the Neon Auth user; everything else cascades |
 | `GET /me/virtues`, `PUT /me/virtues` | JWT | the user's three virtues, `{ virtues: [v1, v2, v3] }` |
+| `GET /me/integrations`, `PUT /me/integrations` | JWT | interest in connecting `garmin` / `coros` (nothing is connected). PUT `{ interested: [...] }`; both return `{ answered, interested }`, `answered` false until the first PUT |
 | `GET /compass?fromDate&toDate` | JWT | entries in the inclusive date range, oldest first |
 | `POST /compass` | JWT | full entry: upsert by `creationDate`. `{}` or `{ creationDate }`: get-or-create that day's entry (default today in the profile timezone) from the saved virtues; 201 when created, 409 `virtues_not_set` when none are saved |
 | `GET /tasks?from&to&completed` | JWT | newest first; optional filters on `coalesce(scheduledDate, creationDate)` in `[from, to)` |
