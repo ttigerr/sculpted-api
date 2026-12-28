@@ -4,4 +4,5 @@ export * from "./common";
 export * from "./compass";
 export * from "./tasks";
 export * from "./me";
+export * from "./integrations";
 export * from "./auth";
